@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>炫酷爱心动画</title>
+    <title>Particle Heart</title>
     <style>
         * {
             margin: 0;
@@ -12,235 +12,362 @@
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #000000;
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
-            font-family: 'Arial', sans-serif;
+            font-family: Arial, sans-serif;
         }
         
-        .container {
-            text-align: center;
-            position: relative;
+        canvas {
+            display: block;
+            cursor: pointer;
         }
         
-        h1 {
-            color: white;
-            font-size: 3rem;
-            margin-bottom: 2rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            animation: float 3s ease-in-out infinite;
-        }
-        
-        .heart-container {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto;
-        }
-        
-        .heart {
+        /* 中心文字 */
+        .center-text {
             position: absolute;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%) rotate(-45deg);
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
-            animation: heartbeat 1.5s ease-in-out infinite;
-            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
-        }
-        
-        .heart::before,
-        .heart::after {
-            content: '';
-            position: absolute;
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
-            border-radius: 50%;
-            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
-        }
-        
-        .heart::before {
-            top: -50px;
-            left: 0;
-        }
-        
-        .heart::after {
-            left: 50px;
-            top: 0;
-        }
-        
-        /* 粒子效果 */
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: white;
-            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff6b9d;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-align: center;
+            z-index: 10;
             pointer-events: none;
-            animation: particle-float 4s ease-out infinite;
-        }
-        
-        /* 跳动动画 */
-        @keyframes heartbeat {
-            0%, 100% {
-                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
-            }
-            14% {
-                transform: translate(-50%, -50%) rotate(-45deg) scale(1.3);
-            }
-            28% {
-                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
-            }
-            42% {
-                transform: translate(-50%, -50%) rotate(-45deg) scale(1.3);
-            }
-            70% {
-                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
-            }
-        }
-        
-        /* 浮动动画 */
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-        
-        /* 粒子浮动动画 */
-        @keyframes particle-float {
-            0% {
-                opacity: 1;
-                transform: translateY(0) rotate(0deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(-200px) rotate(360deg);
-            }
+            opacity: 0.8;
         }
         
         /* 响应式设计 */
         @media (max-width: 768px) {
-            h1 {
-                font-size: 2rem;
-            }
-            
-            .heart-container {
-                width: 150px;
-                height: 150px;
-            }
-            
-            .heart,
-            .heart::before,
-            .heart::after {
-                width: 75px;
-                height: 75px;
-            }
-            
-            .heart::before {
-                top: -37.5px;
-            }
-            
-            .heart::after {
-                left: 37.5px;
-            }
-        }
-        
-        /* 爱心文字 */
-        .love-text {
-            color: white;
-            font-size: 1.5rem;
-            margin-top: 2rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            opacity: 0;
-            animation: fadeIn 2s ease-in-out 1s forwards;
-        }
-        
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+            .center-text {
+                font-size: 1.5rem;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>❤️ 炫酷爱心 ❤️</h1>
-        <div class="heart-container">
-            <div class="heart"></div>
-        </div>
-        <div class="love-text">愿爱永恒</div>
-    </div>
+    <canvas id="canvas"></canvas>
+    <div class="center-text">好看吗姐姐</div>
     
     <script>
-        // 创建粒子效果
-        function createParticles() {
-            const heartContainer = document.querySelector('.heart-container');
+        // Canvas设置
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置画布大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // 粒子类
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.size = Math.random() * 2 + 1;
+                this.color = 'rgba(255, 107, 157, 0.8)';
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.005;
+            }
             
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const particle = document.createElement('div');
-                    particle.className = 'particle';
-                    
-                    // 随机位置
-                    const x = Math.random() * 200 - 100;
-                    const y = Math.random() * 200 - 100;
-                    particle.style.left = `50%`;
-                    particle.style.top = `50%`;
-                    particle.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
-                    
-                    // 随机动画延迟和持续时间
-                    particle.style.animationDelay = `${Math.random() * 2}s`;
-                    particle.style.animationDuration = `${3 + Math.random() * 2}s`;
-                    
-                    heartContainer.appendChild(particle);
-                    
-                    // 移除粒子
-                    setTimeout(() => {
-                        particle.remove();
-                    }, 5000);
-                }, i * 100);
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // 重力
+                this.life -= this.decay;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            isDead() {
+                return this.life <= 0;
             }
         }
         
-        // 持续创建粒子
-        setInterval(createParticles, 3000);
-        
-        // 初始创建
-        createParticles();
-        
-        // 鼠标交互效果
-        document.addEventListener('mousemove', (e) => {
-            const heart = document.querySelector('.heart');
-            const rect = heart.getBoundingClientRect();
-            const heartCenterX = rect.left + rect.width / 2;
-            const heartCenterY = rect.top + rect.height / 2;
-            
-            const deltaX = e.clientX - heartCenterX;
-            const deltaY = e.clientY - heartCenterY;
-            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-            
-            // 如果鼠标靠近爱心，增强跳动效果
-            if (distance < 200) {
-                heart.style.animationDuration = '1s';
-                heart.style.boxShadow = '0 0 50px rgba(255, 107, 107, 1)';
-            } else {
-                heart.style.animationDuration = '1.5s';
-                heart.style.boxShadow = '0 0 30px rgba(255, 107, 107, 0.8)';
+        // 爱心粒子类
+        class HeartParticle {
+            constructor(x, y, targetX, targetY) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.color = 'rgba(255, 107, 157, 0.9)';
+                this.speed = Math.random() * 0.01 + 0.005;
+                this.angle = Math.random() * Math.PI * 2;
+                this.radius = Math.random() * 8 + 2; // 增加波动幅度
             }
+            
+            update() {
+                // 向目标位置移动（增加随机性）
+                const dx = this.targetX - this.x;
+                const dy = this.targetY - this.y;
+                this.vx += (dx + (Math.random() - 0.5) * 20) * this.speed;
+                this.vy += (dy + (Math.random() - 0.5) * 20) * this.speed;
+                
+                // 添加持续波动效果
+                this.x += Math.sin(this.angle) * this.radius * 0.1;
+                this.y += Math.cos(this.angle) * this.radius * 0.1;
+                this.angle += 0.02; // 增加波动频率
+                
+                // 应用速度
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // 减速
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // 波纹类
+        class Ripple {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 0;
+                this.maxRadius = Math.max(canvas.width, canvas.height) * 0.5;
+                this.speed = 1; // 降低波纹扩散速度
+                this.alpha = 0.5;
+                this.decay = 0.002; // 降低透明度衰减速度
+            }
+            
+            update() {
+                this.radius += this.speed;
+                this.alpha -= this.decay;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.strokeStyle = 'rgba(255, 107, 157, 0.6)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+            
+            isDead() {
+                return this.alpha <= 0 || this.radius >= this.maxRadius;
+            }
+        }
+        
+        // 粒子系统
+        const particles = [];
+        const heartParticles = [];
+        const backgroundHeartParticles = [];
+        const ripples = [];
+        
+        // 生成爱心形状的点（增加随机性）
+        function generateHeartPoints() {
+            const points = [];
+            const heartWidth = Math.min(canvas.width, canvas.height) * 0.3;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            for (let t = 0; t < Math.PI * 2; t += 0.01) {
+                // 心形参数方程（调整y符号使爱心正立）
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                
+                // 增加随机扰动，使爱心轮廓不整齐
+                const randomX = (Math.random() - 0.5) * 15;
+                const randomY = (Math.random() - 0.5) * 15;
+                
+                // 缩放和定位
+                const px = centerX + (x * heartWidth / 16) + randomX;
+                const py = centerY + (y * heartWidth / 16) + randomY;
+                
+                points.push({ x: px, y: py });
+            }
+            
+            return points;
+        }
+        
+        const heartPoints = generateHeartPoints();
+        
+        // 生成爱心粒子
+        function generateHeartParticles() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // 增加粒子数量
+            for (let i = 0; i < 3000; i++) {
+                const point = heartPoints[Math.floor(Math.random() * heartPoints.length)];
+                const particle = new HeartParticle(
+                    // 增加初始位置的随机性
+                    centerX + (Math.random() - 0.5) * 200,
+                    centerY + (Math.random() - 0.5) * 200,
+                    // 增加目标位置的随机性
+                    point.x + (Math.random() - 0.5) * 30,
+                    point.y + (Math.random() - 0.5) * 30
+                );
+                heartParticles.push(particle);
+            }
+        }
+        generateHeartParticles();
+        
+        // 生成背景心形粒子
+        function generateBackgroundHeartParticles() {
+            for (let i = 0; i < 1000; i++) {
+                // 随机位置在整个画布
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                
+                // 创建更小、更透明的粒子
+                const particle = {
+                    x: x,
+                    y: y,
+                    size: Math.random() * 1.5 + 0.5,
+                    color: 'rgba(255, 107, 157, 0.3)',
+                    angle: Math.random() * Math.PI * 2,
+                    radius: Math.random() * 5 + 2,
+                    speed: Math.random() * 0.02 + 0.01
+                };
+                
+                backgroundHeartParticles.push(particle);
+            }
+        }
+        generateBackgroundHeartParticles();
+        
+        // 更新和绘制背景心形粒子
+        function updateBackgroundHeartParticles() {
+            backgroundHeartParticles.forEach(particle => {
+                // 心形粒子的背景动画
+                particle.angle += particle.speed;
+                particle.x += Math.sin(particle.angle) * particle.radius * 0.05;
+                particle.y += Math.cos(particle.angle) * particle.radius * 0.05;
+                
+                // 边界检测，循环显示
+                if (particle.x < 0) particle.x = canvas.width;
+                if (particle.x > canvas.width) particle.x = 0;
+                if (particle.y < 0) particle.y = canvas.height;
+                if (particle.y > canvas.height) particle.y = 0;
+                
+                // 绘制背景粒子
+                ctx.fillStyle = particle.color;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        // 定期生成额外的随机粒子
+        setInterval(() => {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // 每次生成10个额外粒子
+            for (let i = 0; i < 10; i++) {
+                const particle = new Particle(
+                    centerX + (Math.random() - 0.5) * 400,
+                    centerY + (Math.random() - 0.5) * 400
+                );
+                particles.push(particle);
+            }
+        }, 2000);
+        
+        // 生成波纹
+        function generateRipples() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height * 0.8;
+            ripples.push(new Ripple(centerX, centerY));
+        }
+        
+        // 鼠标点击事件
+        canvas.addEventListener('click', (e) => {
+            // 生成点击粒子
+            for (let i = 0; i < 100; i++) {
+                const particle = new Particle(e.clientX, e.clientY);
+                particles.push(particle);
+            }
+            
+            // 生成波纹
+            ripples.push(new Ripple(e.clientX, e.clientY));
         });
+        
+        // 动画循环
+        function animate() {
+            // 清空画布
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 更新和绘制背景心形粒子
+            updateBackgroundHeartParticles();
+            
+            // 更新和绘制爱心粒子
+            heartParticles.forEach((particle, index) => {
+                particle.update();
+                particle.draw();
+            });
+            
+            // 更新和绘制波纹
+            ripples.forEach((ripple, index) => {
+                ripple.update();
+                ripple.draw();
+                if (ripple.isDead()) {
+                    ripples.splice(index, 1);
+                }
+            });
+            
+            // 更新和绘制普通粒子
+            particles.forEach((particle, index) => {
+                particle.update();
+                particle.draw();
+                if (particle.isDead()) {
+                    particles.splice(index, 1);
+                }
+            });
+            
+            // 自动生成波纹
+            if (Math.random() < 0.01) {
+                generateRipples();
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // 开始动画
+        animate();
+        
+        // 自动生成粒子
+        setInterval(() => {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            for (let i = 0; i < 5; i++) {
+                const particle = new Particle(
+                    centerX + (Math.random() - 0.5) * 200,
+                    centerY + (Math.random() - 0.5) * 200
+                );
+                particles.push(particle);
+            }
+        }, 100);
     </script>
 </body>
 </html>

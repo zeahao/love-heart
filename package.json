@@ -1,0 +1,11 @@
+{
+  "name": "love-heart-project",
+  "version": "1.0.0",
+  "description": "炫酷爱心动画项目",
+  "scripts": {
+    "deploy": "gh-pages -d ."
+  },
+  "devDependencies": {
+    "gh-pages": "^6.1.1"
+  }
+}

@@ -49,7 +49,6 @@
 </head>
 <body>
     <canvas id="canvas"></canvas>
-    <div class="center-text">好看吗姐姐</div>
     
     <script>
         // Canvas设置
@@ -106,13 +105,15 @@
                 this.y = y;
                 this.targetX = targetX;
                 this.targetY = targetY;
-                this.vx = (Math.random() - 0.5) * 2;
-                this.vy = (Math.random() - 0.5) * 2;
-                this.size = Math.random() * 1.5 + 0.5;
-                this.color = 'rgba(255, 107, 157, 0.9)';
-                this.speed = Math.random() * 0.01 + 0.005;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.size = Math.random() * 1.8 + 0.8; // 稍微增大粒子
+                // 更鲜艳的颜色，增加透明度变化
+                const alpha = Math.random() * 0.5 + 0.5;
+                this.color = `rgba(255, ${Math.floor(Math.random() * 50) + 107}, ${Math.floor(Math.random() * 50) + 157}, ${alpha})`;
+                this.speed = Math.random() * 0.008 + 0.003; // 稍微降低速度
                 this.angle = Math.random() * Math.PI * 2;
-                this.radius = Math.random() * 8 + 2; // 增加波动幅度
+                this.radius = Math.random() * 6 + 1; // 调整波动幅度
             }
             
             update() {
@@ -211,21 +212,52 @@
         
         const heartPoints = generateHeartPoints();
         
+        // 使用射线法判断点是否在多边形内部（更可靠的算法）
+        function isPointInPolygon(polygon, x, y) {
+            let inside = false;
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const xi = polygon[i].x, yi = polygon[i].y;
+                const xj = polygon[j].x, yj = polygon[j].y;
+                
+                const intersect = ((yi > y) !== (yj > y)) && 
+                               (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+        
+        // 判断点是否在爱心内部
+        function isPointInHeart(x, y) {
+            return isPointInPolygon(heartPoints, x, y);
+        }
+        
         // 生成爱心粒子
         function generateHeartParticles() {
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
             
-            // 增加粒子数量
-            for (let i = 0; i < 3000; i++) {
-                const point = heartPoints[Math.floor(Math.random() * heartPoints.length)];
+            // 大幅增加粒子数量，填充整个爱心内部
+            for (let i = 0; i < 10000; i++) {
+                // 使用心形参数方程直接生成爱心内部的点
+                const t = Math.random() * Math.PI * 2;
+                const r = Math.random(); // 随机半径，确保填充内部
+                
+                // 心形参数方程
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                
+                // 缩放和定位，r控制距离中心的距离，实现内部填充
+                const heartWidth = Math.min(canvas.width, canvas.height) * 0.3;
+                const px = centerX + (x * heartWidth / 16) * r;
+                const py = centerY + (y * heartWidth / 16) * r;
+                
                 const particle = new HeartParticle(
-                    // 增加初始位置的随机性
-                    centerX + (Math.random() - 0.5) * 200,
-                    centerY + (Math.random() - 0.5) * 200,
-                    // 增加目标位置的随机性
-                    point.x + (Math.random() - 0.5) * 30,
-                    point.y + (Math.random() - 0.5) * 30
+                    // 初始位置在爱心内部
+                    px,
+                    py,
+                    // 目标位置稍微随机波动
+                    px + (Math.random() - 0.5) * 15,
+                    py + (Math.random() - 0.5) * 15
                 );
                 heartParticles.push(particle);
             }

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>炫酷爱心动画</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .heart-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+        
+        .heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            animation: heartbeat 1.5s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+        }
+        
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+        }
+        
+        .heart::before {
+            top: -50px;
+            left: 0;
+        }
+        
+        .heart::after {
+            left: 50px;
+            top: 0;
+        }
+        
+        /* 粒子效果 */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle-float 4s ease-out infinite;
+        }
+        
+        /* 跳动动画 */
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+            }
+            14% {
+                transform: translate(-50%, -50%) rotate(-45deg) scale(1.3);
+            }
+            28% {
+                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+            }
+            42% {
+                transform: translate(-50%, -50%) rotate(-45deg) scale(1.3);
+            }
+            70% {
+                transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+            }
+        }
+        
+        /* 浮动动画 */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        /* 粒子浮动动画 */
+        @keyframes particle-float {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) rotate(360deg);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .heart-container {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .heart,
+            .heart::before,
+            .heart::after {
+                width: 75px;
+                height: 75px;
+            }
+            
+            .heart::before {
+                top: -37.5px;
+            }
+            
+            .heart::after {
+                left: 37.5px;
+            }
+        }
+        
+        /* 爱心文字 */
+        .love-text {
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            opacity: 0;
+            animation: fadeIn 2s ease-in-out 1s forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❤️ 炫酷爱心 ❤️</h1>
+        <div class="heart-container">
+            <div class="heart"></div>
+        </div>
+        <div class="love-text">愿爱永恒</div>
+    </div>
+    
+    <script>
+        // 创建粒子效果
+        function createParticles() {
+            const heartContainer = document.querySelector('.heart-container');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    // 随机位置
+                    const x = Math.random() * 200 - 100;
+                    const y = Math.random() * 200 - 100;
+                    particle.style.left = `50%`;
+                    particle.style.top = `50%`;
+                    particle.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+                    
+                    // 随机动画延迟和持续时间
+                    particle.style.animationDelay = `${Math.random() * 2}s`;
+                    particle.style.animationDuration = `${3 + Math.random() * 2}s`;
+                    
+                    heartContainer.appendChild(particle);
+                    
+                    // 移除粒子
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 5000);
+                }, i * 100);
+            }
+        }
+        
+        // 持续创建粒子
+        setInterval(createParticles, 3000);
+        
+        // 初始创建
+        createParticles();
+        
+        // 鼠标交互效果
+        document.addEventListener('mousemove', (e) => {
+            const heart = document.querySelector('.heart');
+            const rect = heart.getBoundingClientRect();
+            const heartCenterX = rect.left + rect.width / 2;
+            const heartCenterY = rect.top + rect.height / 2;
+            
+            const deltaX = e.clientX - heartCenterX;
+            const deltaY = e.clientY - heartCenterY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            // 如果鼠标靠近爱心，增强跳动效果
+            if (distance < 200) {
+                heart.style.animationDuration = '1s';
+                heart.style.boxShadow = '0 0 50px rgba(255, 107, 107, 1)';
+            } else {
+                heart.style.animationDuration = '1.5s';
+                heart.style.boxShadow = '0 0 30px rgba(255, 107, 107, 0.8)';
+            }
+        });
+    </script>
+</body>
+</html>
